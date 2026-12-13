@@ -1,0 +1,73 @@
+-- Scarlet | WindUI (Fixed: Ally filter + Blacklist persist during Race V4)
+repeat task.wait() until game:IsLoaded()
+print("Scarlet loading (V4 Ally Fix)")
+
+local ok, WindUI = pcall(function()
+    return loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+end)
+if not ok or not WindUI then warn("WindUI failed:", WindUI) return end
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+local RS = game:GetService("ReplicatedStorage")
+local CoreGui = game:GetService("CoreGui")
+local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+local SoundService = game:GetService("SoundService")
+
+local lp = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
+local CommF, CommE, Net, registerAttack, registerHit, ShootGunEvent, Validator2
+pcall(function()
+    local rem = RS:FindFirstChild("Remotes") or RS:WaitForChild("Remotes", 10)
+    if rem then
+        CommF = rem:FindFirstChild("CommF_") or rem:WaitForChild("CommF_", 5)
+        CommE = rem:FindFirstChild("CommE")
+        Validator2 = rem:FindFirstChild("Validator2")
+    end
+    local mods = RS:FindFirstChild("Modules") or RS:WaitForChild("Modules", 10)
+    if mods then
+        Net = mods:FindFirstChild("Net") or mods:WaitForChild("Net", 5)
+    end
+    if Net then
+        registerAttack = Net:FindFirstChild("RE/RegisterAttack")
+        registerHit = Net:FindFirstChild("RE/RegisterHit")
+        ShootGunEvent = Net:FindFirstChild("RE/ShootGunEvent")
+    end
+end)
+
+local Config = {
+    FastAttack=false, FAPlayers=true, FAMobs=true, FARange=1000,
+    BringMobs=false, BringRange=3000,
+    SafeGun=false,
+    SuperGun=false,
+    GunRange=500,
+    GunAttackMobs=true,
+    GunAttackPlayers=true,
+    GunAttackSea=true, SafeMobs=true, SafePlayers=true, SafeSea=true, SafeRange=500,
+    SuperGun=false, SuperMobs=true, SuperPlayers=true, SuperSea=true, SuperRange=500,
+    Disappear=false, AutoV3=false, AutoV4=false, AutoPvP=false,
+    InfiniteZoom=false, AntiAFK=true, Notifications=true,
+    Fly=false, FlySpeed=250, FlyVertical=180, FlySmooth=true,
+    WalkOnWater=false, AntiLava=false, Noclip=false, InfiniteJump=false,
+    SpeedEnabled=false, SpeedMode="CFrame", SpeedValue=50,
+    TrackerFly=false, TrackerFlySpeed=275, TrackerOrbitRadius=50, TrackerPositionMode="orbit",
+    AutoFlee=false, AutoFleeHP=30,
+    TweenNearest=false, TweenToPlayer=false, TweenSpeed=350,
+    TweenOX=0, TweenOY=1.5, TweenOZ=3.5, InstaTP=false, Spectate=false,
+    SelectedTrackPlayer="Nearest", PredictionStrength=0.12,
+    M1Extender=false, M1Range=50, GunClickSL=false,
+    SilentPlayer=false, SilentNPC=false, AimMode="360", AimPriority="Nearest",
+    ShowFOV=false, FOVMode="V1", FOVRadius=150, AimMaxRange=2000,
+    OnlyPvP=true, -- si true, ignora jugadores sin PVP
+    Tracer=false, SoruAutoAim=false, SoruAimMode="360", SoruFOVType="V1", InfSoru=false, AutoSoru=false,
+    AutoSoruInterval=1,
+    SoruPriority="Nearest", SoruFOVRadius=150, SoruRange=300, SoruShowFOV=false,
+    ZBoostEnabled=false, ZBoostPower=450, ZBoostDuration=0.55, SkullDash=false, SkullDashCD=0.35, SkullDashLen=190,
+    SkullDashBoost=350, SkullDashAir=400, SkullDashOnlyAir=false,
+    HitboxExpander=false, HitboxSize=12, HitboxVisual=false, HitboxNPCs=false,
+    NoGfxMode="Off", BypassTpNpc=false,
+    DungeonFruit
